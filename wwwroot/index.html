@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contoso Pizza</title>
+
+    <!-- Internal CSS -->
+    <style>
+        body {
+            font-family: Segoe UI, Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 16px;
+            background: #fafafa;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        input[type=text] {
+            flex: 1;
+            min-width: 160px;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline CSS on individual elements -->
+    <h1 style="color: #c0392b; margin-bottom: 4px;">Contoso Pizza</h1>
+    <p style="color: #555; margin-top: 0;">Menu loaded from <code>/pizza</code></p>
+
+    <ul id="list"></ul>
+
+    <form id="addForm">
+        <input type="text" id="name" placeholder="Pizza name" required />
+        <label><input type="checkbox" id="gf" /> Gluten free</label>
+        <button type="submit" style="background: #27ae60; color: #fff;">Add pizza</button>
+    </form>
+
+    <script>
+            async function load() {
+              const res = await fetch('/pizza');
+              const pizzas = await res.json();
+              const list = document.getElementById('list');
+              list.innerHTML = '';
+              for (const p of pizzas) {
+                const li = document.createElement('li');
+
+                const label = document.createElement('span');
+                label.textContent = p.name + (p.isGlutenFree ? ' (gluten free)' : '');
+                label.style.fontWeight = 'bold';            // inline style set from JavaScript
+
+                const del = document.createElement('button');
+                del.textContent = 'Delete';
+                del.style.background = '#e74c3c';           // inline style set from JavaScript
+                del.style.color = '#fff';
+                del.onclick = async () => { await fetch('/pizza/' + p.id, { method: 'DELETE' }); load(); };
+
+                li.append(label, del);
+                list.appendChild(li);
+              }
+            }
+
+            document.getElementById('addForm').addEventListener('submit', async (e) => {
+              e.preventDefault();
+              await fetch('/pizza', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: document.getElementById('name').value,
+                  isGlutenFree: document.getElementById('gf').checked
+                })
+              });
+              e.target.reset();
+              load();
+            });
+
+            load();
+    </script>
+</body>
+</html>
