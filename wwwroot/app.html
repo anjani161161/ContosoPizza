@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#8f251e" />
+    <title>ContosoPizza Management System</title>
+    <link rel="stylesheet" href="/css/app.css" />
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div>
+            <h1>ContosoPizza Management System</h1>
+            <p>Smart ordering, inventory and restaurant management</p>
+        </div>
+        <a class="home-link" href="/">Classic home</a>
+    </header>
+
+    <nav class="tab-bar" id="tabs" aria-label="Management sections">
+        <button class="tab active" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="menu">Menu</button>
+        <button class="tab" data-tab="inventory">Inventory</button>
+        <button class="tab" data-tab="new-order">New Order</button>
+        <button class="tab" data-tab="orders">Orders</button>
+        <button class="tab" data-tab="customers">Customers</button>
+        <button class="tab" data-tab="reports">Reports</button>
+        <button class="tab" data-tab="external">External Menu</button>
+    </nav>
+
+    <main class="page-content">
+        <section class="tab-panel active" id="panel-dashboard" data-section="dashboard">
+            <div class="section-heading"><div><h2>Dashboard</h2><p>Live overview of your restaurant</p></div><button class="button secondary" data-action="refresh-dashboard">Refresh</button></div>
+            <div id="dashboardContent" class="data-panel"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-menu" data-section="menu">
+            <div class="section-heading"><div><h2>Pizza menu</h2><p>Manage local pizzas, pricing and availability</p></div></div>
+            <div class="filter-grid card">
+                <label>Search name<input id="menuSearch" type="search" placeholder="Search pizzas" /></label>
+                <label>Category<select id="menuCategory"><option value="">All categories</option></select></label>
+                <label>Size<select id="menuSize"><option value="">All sizes</option></select></label>
+                <label>Availability<select id="menuAvailability"><option value="">Any</option><option value="true">Available</option><option value="false">Unavailable</option></select></label>
+                <label>Min price<input id="menuMinPrice" type="number" min="0" step="0.01" /></label>
+                <label>Max price<input id="menuMaxPrice" type="number" min="0" step="0.01" /></label>
+                <label>Sort<select id="menuSort"><option value="">Default</option><option value="price">Price</option><option value="popularity">Popularity</option><option value="sales">Sales</option></select></label>
+                <button class="button secondary align-end" id="menuApply">Apply filters</button>
+            </div>
+            <div class="card form-card">
+                <h3 id="pizzaFormTitle">Add pizza</h3>
+                <form id="pizzaForm" class="form-grid">
+                    <input id="pizzaId" type="hidden" />
+                    <label>Name<input id="pizzaName" maxlength="100" required /></label>
+                    <label>Description<input id="pizzaDescription" maxlength="500" /></label>
+                    <label>Category<input id="pizzaCategoryInput" maxlength="100" /></label>
+                    <label>Size<input id="pizzaSizeInput" maxlength="50" /></label>
+                    <label>Price (INR)<input id="pizzaPrice" type="number" min="0" step="0.01" required /></label>
+                    <label class="check-label"><input id="pizzaAvailable" type="checkbox" checked /> Available</label>
+                    <div class="form-actions"><button class="button primary" type="submit">Save pizza</button><button class="button secondary" type="reset" id="pizzaReset">Clear</button></div>
+                </form>
+            </div>
+            <div class="card table-card"><div id="menuContent" class="data-panel"></div></div>
+        </section>
+
+        <section class="tab-panel" id="panel-inventory" data-section="inventory">
+            <div class="section-heading"><div><h2>Inventory</h2><p>Stock levels and alerts update immediately</p></div><button class="button secondary" data-action="refresh-inventory">Refresh</button></div>
+            <div class="card form-card">
+                <h3>Add ingredient</h3>
+                <form id="ingredientForm" class="form-grid">
+                    <label>Name<input id="ingredientName" maxlength="100" required /></label>
+                    <label>Unit<input id="ingredientUnit" maxlength="20" required placeholder="kg, g, pieces" /></label>
+                    <label>Opening stock<input id="ingredientStock" type="number" min="0" step="0.01" required /></label>
+                    <label>Low-stock threshold<input id="ingredientThreshold" type="number" min="0" step="0.01" required /></label>
+                    <div class="form-actions"><button class="button primary" type="submit">Add ingredient</button></div>
+                </form>
+            </div>
+            <div class="card table-card"><div id="inventoryContent" class="data-panel"></div></div>
+        </section>
+
+        <section class="tab-panel" id="panel-new-order" data-section="new-order">
+            <div class="section-heading"><div><h2>New order</h2><p>Build an order and preview its invoice before confirmation</p></div></div>
+            <div class="order-layout">
+                <div class="card form-card">
+                    <h3>Customer</h3>
+                    <label>Existing customer<select id="orderCustomer"><option value="">Guest / enter new customer</option></select></label>
+                    <div class="form-grid customer-inline">
+                        <label>Name<input id="orderCustomerName" maxlength="150" /></label>
+                        <label>Phone<input id="orderCustomerPhone" inputmode="numeric" maxlength="15" /></label>
+                        <label>Email<input id="orderCustomerEmail" type="email" maxlength="254" /></label>
+                    </div>
+                    <div class="section-heading compact"><h3>Pizza lines</h3><button class="button secondary" id="addOrderLine">Add line</button></div>
+                    <div id="orderLines"></div>
+                    <label>Coupon code<input id="orderCoupon" maxlength="50" /></label>
+                    <div class="order-actions"><button class="button secondary" id="previewOrder">Preview invoice</button><button class="button primary" id="confirmOrder">Confirm order</button></div>
+                    <div class="client-total" id="clientTotals"></div>
+                    <div class="status-message" id="orderMessage" role="status"></div>
+                </div>
+                <div class="card invoice-card"><h3>Invoice preview</h3><div id="invoiceContent" class="data-panel muted">Add pizza lines and preview your invoice.</div></div>
+            </div>
+        </section>
+
+        <section class="tab-panel" id="panel-orders" data-section="orders">
+            <div class="section-heading"><div><h2>Orders & invoices</h2><p>Review and print customer invoices</p></div></div>
+            <div class="card filter-inline"><label>Status<select id="ordersStatus"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Cancelled</option></select></label><button class="button secondary" id="ordersApply">Apply</button></div>
+            <div class="card table-card"><div id="ordersContent" class="data-panel"></div></div>
+            <div class="card invoice-card hidden" id="orderInvoice"><div id="orderInvoiceContent"></div><button class="button secondary no-print" id="printInvoice">Print invoice</button></div>
+        </section>
+
+        <section class="tab-panel" id="panel-customers" data-section="customers">
+            <div class="section-heading"><div><h2>Customers</h2><p>Contact details and order history</p></div></div>
+            <div class="filter-inline card"><label>Search name or phone<input id="customerSearch" type="search" /></label><button class="button secondary" id="customerSearchButton">Search</button></div>
+            <div class="card form-card"><h3 id="customerFormTitle">Add customer</h3><form id="customerForm" class="form-grid"><input id="customerId" type="hidden" /><label>Name<input id="customerName" required maxlength="150" /></label><label>Phone (10–15 digits)<input id="customerPhone" required pattern="[0-9]{10,15}" inputmode="numeric" /></label><label>Email<input id="customerEmail" required type="email" maxlength="254" /></label><div class="form-actions"><button class="button primary" type="submit">Save customer</button><button class="button secondary" type="reset" id="customerReset">Clear</button></div></form></div>
+            <div class="card table-card"><div id="customersContent" class="data-panel"></div></div>
+            <div class="card" id="customerHistory"><h3>Order history</h3><div id="customerHistoryContent" class="muted">Select a customer to view history.</div></div>
+        </section>
+
+        <section class="tab-panel" id="panel-reports" data-section="reports">
+            <div class="section-heading"><div><h2>Reports</h2><p>Sales and order performance</p></div><button class="button secondary" data-action="refresh-reports">Refresh reports</button></div>
+            <div class="card filter-inline"><label>Daily report date<input id="reportDate" type="date" /></label><button class="button secondary" id="dailyApply">Load day</button></div>
+            <div id="reportsContent" class="data-panel"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-external" data-section="external">
+            <div class="section-heading"><div><h2>External Menu</h2><p>Sample data from DummyJSON. This is separate from the local pizza menu, inventory and orders.</p></div><button class="button primary" id="loadExternal">Load sample products</button></div>
+            <div class="card table-card"><div id="externalContent" class="data-panel muted">Choose “Load sample products” to fetch the external sample menu.</div></div>
+        </section>
+    </main>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
